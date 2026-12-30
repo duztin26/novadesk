@@ -29,6 +29,6 @@ if os.environ.get("NOVADESK_VARIANT") == "cliente":
         DECL.format(name) + "Default::default();":
         DECL.format(name) + f'RwLock::new(HashMap::from([("{key}".to_owned(), "{value}".to_owned())]));'
         for name, key, value in (("HARD_SETTINGS", "conn-type", "incoming"),
-                                 ("DEFAULT_SETTINGS", "approve-mode", "click"))
+                                 ("OVERWRITE_SETTINGS", "approve-mode", "click"))
     })
 print("marca aplicada")
