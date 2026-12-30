@@ -1,4 +1,5 @@
 """Pone nombre, servidor y llave de NovaDesk en el submodulo hbb_common (solo valores publicos)."""
+import os
 import pathlib
 
 CONFIG = pathlib.Path("libs/hbb_common/src/config.rs")
@@ -21,4 +22,13 @@ patch(CONFIG, CHANGES)
 # Sin esto, cuentas y sincronizacion irian por defecto a los servidores de RustDesk.
 patch(pathlib.Path("src/common.rs"), {'"https://admin.rustdesk.com".to_owned()\n}': '"https://remoto.novafix.info".to_owned()\n}'})
 patch(pathlib.Path("src/platform/windows.rs"), {'"RustDesk Output"': '"NovaDesk"'})
+# Version de clientes (tipo QuickSupport): solo recibe conexiones y se aceptan con un clic.
+if os.environ.get("NOVADESK_VARIANT") == "cliente":
+    DECL = "pub static ref {}: RwLock<HashMap<String, String>> = "
+    patch(CONFIG, {
+        DECL.format(name) + "Default::default();":
+        DECL.format(name) + f'RwLock::new(HashMap::from([("{key}".to_owned(), "{value}".to_owned())]));'
+        for name, key, value in (("HARD_SETTINGS", "conn-type", "incoming"),
+                                 ("DEFAULT_SETTINGS", "approve-mode", "click"))
+    })
 print("marca aplicada")

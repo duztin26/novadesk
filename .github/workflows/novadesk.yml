@@ -36,6 +36,12 @@ jobs:
   windows:
     needs: [topmost, bridge]
     runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { variant: tecnico, file: NovaDesk.exe }
+          - { variant: cliente, file: NovaDesk-qs-Soporte.exe }
     steps:
       - name: Checkout source code
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
@@ -45,6 +51,8 @@ jobs:
 
       - name: Marca NovaDesk
         shell: bash
+        env:
+          NOVADESK_VARIANT: ${{ matrix.variant }}
         run: python novadesk/brand.py
 
       - name: Restore bridge files
@@ -231,13 +239,13 @@ jobs:
           python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/NovaDesk.exe
           popd
           mkdir -p ./SignOutput
-          mv ./target/release/rustdesk-portable-packer.exe ./SignOutput/NovaDesk.exe
+          mv ./target/release/rustdesk-portable-packer.exe ./SignOutput/${{ matrix.file }}
 
       - name: Guardar NovaDesk.exe
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: NovaDesk
-          path: ./SignOutput/NovaDesk.exe
+          name: NovaDesk-${{ matrix.variant }}
+          path: ./SignOutput/${{ matrix.file }}
           if-no-files-found: error
 
       - name: Publicar descarga
@@ -245,4 +253,4 @@ jobs:
         with:
           tag_name: novadesk
           name: NovaDesk
-          files: ./SignOutput/NovaDesk.exe
+          files: ./SignOutput/${{ matrix.file }}
