@@ -20,4 +20,5 @@ def patch(path, changes):
 patch(CONFIG, CHANGES)
 # Sin esto, cuentas y sincronizacion irian por defecto a los servidores de RustDesk.
 patch(pathlib.Path("src/common.rs"), {'"https://admin.rustdesk.com".to_owned()\n}': '"https://remoto.novafix.info".to_owned()\n}'})
+patch(pathlib.Path("src/platform/windows.rs"), {'"RustDesk Output"': '"NovaDesk"'})
 print("marca aplicada")
