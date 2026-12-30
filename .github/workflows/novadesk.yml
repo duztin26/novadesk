@@ -6,6 +6,10 @@ on:
     branches: [master]
     paths: ["novadesk/**", ".github/workflows/novadesk.yml"]
 
+concurrency:
+  group: novadesk
+  cancel-in-progress: true
+
 permissions:
   contents: write
 

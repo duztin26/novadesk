@@ -8,10 +8,16 @@ CHANGES = {
     'RS_PUB_KEY: &str = "OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw="': 'RS_PUB_KEY: &str = "39GDUVM78omFV2G2cWeqskfKfaJnRtvu2adxvKyPE9o="',
 }
 
-text = CONFIG.read_text(encoding="utf-8")
-for old, new in CHANGES.items():
-    # Si RustDesk cambia estas lineas, la compilacion debe fallar y no salir sin marca.
-    assert text.count(old) == 1, f"no encontrado: {old}"
-    text = text.replace(old, new)
-CONFIG.write_text(text, encoding="utf-8")
+def patch(path, changes):
+    text = path.read_text(encoding="utf-8")
+    for old, new in changes.items():
+        # Si RustDesk cambia estas lineas, la compilacion debe fallar y no salir sin marca.
+        assert text.count(old) == 1, f"no encontrado: {old}"
+        text = text.replace(old, new)
+    path.write_text(text, encoding="utf-8")
+
+
+patch(CONFIG, CHANGES)
+# Sin esto, cuentas y sincronizacion irian por defecto a los servidores de RustDesk.
+patch(pathlib.Path("src/common.rs"), {'"https://admin.rustdesk.com".to_owned()\n}': '"https://remoto.novafix.info".to_owned()\n}'})
 print("marca aplicada")
