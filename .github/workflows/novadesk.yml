@@ -223,10 +223,12 @@ jobs:
         shell: bash
         if: true
         run: |
+          # El instalador busca <nombre de la app>.exe; sin este cambio, instalar falla.
+          mv ./rustdesk/rustdesk.exe ./rustdesk/NovaDesk.exe
           sed -i '/dpiAware/d' res/manifest.xml
           pushd ./libs/portable
           pip3 install --only-binary=:all: --require-hashes -r ../../.github/requirements/portable-pack.txt
-          python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/rustdesk.exe
+          python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/NovaDesk.exe
           popd
           mkdir -p ./SignOutput
           mv ./target/release/rustdesk-portable-packer.exe ./SignOutput/NovaDesk.exe
